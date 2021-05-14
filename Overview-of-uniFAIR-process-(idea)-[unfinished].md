@@ -12,8 +12,37 @@ Overview of the proposed FAIRification process:
   * Import data from API endpoints providing JSON content
     * General interface to support various API endpoints
     * ENCODE and TCGA implementations of this interface
+      * ENCODE:
+        * Identify where to start (Cart? Experiment?)
   * Import data from database
   * Import data from files
-* Transform original content into tables
+* Transform original content into tables in at least second normal form ([2NF](https://en.wikipedia.org/wiki/Database_normalization#Satisfying_2NF)):
+  * Check API limitations on request rate
+  * Recursively, for each table, store top-level attributes, and for each 2-level attribute:
+    * For all attributes that reference other tables:
+      * Record the (table_from, attr_from, table_to, attr_to)-mappings for joins:
+        * Example ("Experiment", "Biosample", "Biosample", "@id")
+      * Store the identifier (ENCODE: @id?) for all referenced records (in a list somehow?)
+      * Delete the rest
+      * For each referenced record in other table:
+        * If we haven't already done so:
+          * Download JSON object from specific API call using identifier and add to table
+* Create FAIRtracks tables based upon downloaded tables:
+  * For each FAIRtracks table:
+    * Define a starting table in the original data
+    * For each FAIRtracks attribute:
+      * Manually find the path in the original data that this maps to (possibly with some logic)
+        * Experiments:organism (FAIRtracks) -> Experiments.Biosamples.Organism.scientific_name
+      * Automatically join tables to get primary keys and attribute value in the same table:
+        * Example: Experiments JOIN Biosamples JOIN Organism ON Exp.biosample == biosample.@id...
+          * Experiments.local_id, Organism.scientific_name
+      * Add values for that attribute to the FAIRtracks table
+* For all FAIRtracks attributes with ontology terms: Convert terms using required ontologies
+* Other FAIRtracks specific value conversion
+* Manual batch correction of values (possibly with errors), probably using Open Refine
+ 
+
+
   * Suggestion: we will use Pandas DataFrames as the core data structure for tables, given that the library provides the required features (specifically Foreign key and Join capabilities)
+
 
