@@ -40,6 +40,7 @@ Overview of the proposed FAIRification process:
 * For all FAIRtracks attributes with ontology terms: Convert terms using required ontologies
 * Other FAIRtracks specific value conversion
 * Manual batch correction of values (possibly with errors), probably using Open Refine
+* Validation of FAIRtracks document
  
 
 
