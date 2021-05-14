@@ -22,7 +22,9 @@ Overview of the proposed FAIRification process:
     * For all attributes that reference other tables:
       * Record the (table_from, attr_from, table_to, attr_to)-mappings for joins:
         * Example ("Experiment", "Biosample", "Biosample", "@id")
-      * Store the identifier (ENCODE: @id?) for all referenced records (in a list somehow?)
+      * Create a specific table for this reference, in order to support lists:
+        * Example: experiment-biosample: Experiment.@id, Biosample.@id
+      * Store the identifier (ENCODE: @id?) for all referenced records in the specific reference table
       * Delete the rest
       * For each referenced record in other table:
         * If we haven't already done so:
@@ -34,7 +36,7 @@ Overview of the proposed FAIRification process:
       * Manually find the path in the original data that this maps to (possibly with some logic)
         * Experiments:organism (FAIRtracks) -> Experiments.Biosamples.Organism.scientific_name
       * Automatically join tables to get primary keys and attribute value in the same table:
-        * Example: Experiments JOIN Biosamples JOIN Organism ON Exp.biosample == biosample.@id...
+        * Example: experiment.biosample JOIN biosample.organism JOIN organism:
           * Experiments.local_id, Organism.scientific_name
       * Add values for that attribute to the FAIRtracks table
 * For all FAIRtracks attributes with ontology terms: Convert terms using required ontologies
