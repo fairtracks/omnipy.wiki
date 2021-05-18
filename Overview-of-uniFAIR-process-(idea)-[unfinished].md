@@ -18,7 +18,7 @@ Overview of the proposed FAIRification process:
         * Download all tables directly.
   * Import data from database
   * Import data from files
-* Transform original content into tables with first normal form ([1NF](https://en.wikipedia.org/wiki/Database_normalization#Satisfying_1NF):
+* Transform original content into tables with first normal form ([1NF](https://en.wikipedia.org/wiki/Database_normalization#Satisfying_1NF)):
   * Transform JSON into Pandas tables [General]
   * Replace embedded objects with identifiers (possibly as lists) [Partly generalizable]
     * If there are embedded objects from other tables:
@@ -36,7 +36,7 @@ Overview of the proposed FAIRification process:
           * Example: Table "experiment-replicate" with columns "experiment.@id", "replicate.@id"
         * Store the identifier for all referenced records in such a reference table
         * Once this is done, delete the complete row from the cleaned table
-* Automatic transformation of original tables into third normal form ([3NF](https://en.wikipedia.org/wiki/Database_normalization#Satisfying_3NF):
+* Automatic transformation of original tables into third normal form ([3NF](https://en.wikipedia.org/wiki/Database_normalization#Satisfying_3NF)):
   * Should be possible to automate this, perhaps in two steps (frist 2NF, then 3NF). Use existing library.
 * Create initial FAIRtracks tables based upon downloaded tables:
   * For each FAIRtracks table:
