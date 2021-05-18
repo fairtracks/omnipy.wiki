@@ -9,7 +9,7 @@ Nomenclature:
 
 Overview of the proposed FAIRification process:
 * Import data from original source:
-  * Import data from API endpoints providing JSON content
+  * Import all data by crawling API endpoints providing JSON content
     * General interface to support various API endpoints
     * ENCODE and TCGA implementations of this interface
       * ENCODE:
@@ -18,43 +18,42 @@ Overview of the proposed FAIRification process:
         * Download all tables directly.
   * Import data from database
   * Import data from files
-* Transform original content into tables in at least second normal form ([2NF](https://en.wikipedia.org/wiki/Database_normalization#Satisfying_2NF)):
-  * Check API limitations on request rate
-  * Recursively, for each table:
+* Transform original content into tables with first normal form ([1NF](https://en.wikipedia.org/wiki/Database_normalization#Satisfying_1NF):
+  * Transform JSON into Pandas tables [General]
+  * Replace embedded objects with identifiers (possibly as lists) [Partly generalizable]
+    * If there are embedded objects from other tables:
+      * If such tables can be retrieved directly from an API, replace such objects with unique identifiers to the object in another table (maintaining a reference to the name of the table, if needed)
+        * ENCODE update: We previously assumed we needed to extract the identifiers from the objects from other tables that the API embeds into the main table (the one in the URL). However, adding "frame=object" in the original API call returns the content with identifiers directly as specified in the main table, making this task much simpler
+      * If there is no API for a table, one needs to fill out the other table with the content that is embedded in the current object, creating the table if needed.
+  * Move references into separate tables [Partly generalizable]. For each table: 
     * Create a cleaned copy of the table
     * For each attribute:
       * If the attribute contains content which is part of the original table, keep it as it is
       * If the attribute contains a reference or list of references to another table:
         * Record the (table_from, attr_from) -> (table_to, attr_to)-mappings for joins, using a specific identifier ( (ENCODE: @id?):
           * Example: ("experiment", "replicates") -> ("replicate", "@id")
-          * ENCODE update: We previously assumed we needed to extract the identifiers from the objects from other tables that the API embeds into the main table (the one in the URL). However, adding "frame=object" returns the content with identifiers directly as specified in the main table, making this task much simpler
         * Create a specific table for this reference, in order to support lists:
           * Example: Table "experiment-replicate" with columns "experiment.@id", "replicate.@id"
         * Store the identifier for all referenced records in such a reference table
         * Once this is done, delete the complete row from the cleaned table
-        * For each identifier in other table (NB: no need for this for ENCODE, just download all tables directly):
-          * If we haven't already done so for the identifier in question:
-            * Download JSON object from specific API call using identifier and add to table (creating it if it does not already exist)
-              * Example: Create a new table "replicate" and add all attributes from the result of the URL https://www.encodeproject.org/replicates/f0e1ccf6-fe24-4c5c-b332-9727baea48db/?format=json
-              * Recursively clean the new table once 
-
-* Create FAIRtracks tables based upon downloaded tables:
+* Automatic transformation of original tables into third normal form ([3NF](https://en.wikipedia.org/wiki/Database_normalization#Satisfying_3NF):
+  * Should be possible to automate this, perhaps in two steps (frist 2NF, then 3NF). Use existing library.
+* Create initial FAIRtracks tables based upon downloaded tables:
   * For each FAIRtracks table:
     * Define a starting table in the original data
     * For each FAIRtracks attribute:
-      * Manually find the path in the original data that this maps to (possibly with some logic)
+      * Manually find the path (or paths) in the original data that this maps to (possibly with some logic)
         * Experiments:organism (FAIRtracks) -> Experiments.Biosamples.Organism.scientific_name
       * Automatically join tables to get primary keys and attribute value in the same table:
         * Example: experiment.biosample JOIN biosample.organism JOIN organism:
           * Experiments.local_id, Organism.scientific_name
       * Add values for that attribute to the FAIRtracks table
-* For all FAIRtracks attributes with ontology terms: Convert terms using required ontologies
-* Other FAIRtracks specific value conversion 
-* Manual batch correction of values (possibly with errors), probably using Open Refine
-* Validation of FAIRtracks document
- 
+* Gradually improve FAIRtracks tables
+  * For all FAIRtracks attributes with ontology terms: Convert terms using required ontologies
+  * Other FAIRtracks specific value conversion 
+  * Manual batch correction of values (possibly with errors), probably using Open Refine
+  * Validation of FAIRtracks document
 
-
-  * Suggestion: we will use Pandas DataFrames as the core data structure for tables, given that the library provides the required features (specifically Foreign key and Join capabilities)
+Suggestion: we will use Pandas DataFrames as the core data structure for tables, given that the library provides the required features (specifically Foreign key and Join capabilities)
 
 
