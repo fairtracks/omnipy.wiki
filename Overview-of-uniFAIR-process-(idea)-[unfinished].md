@@ -14,21 +14,30 @@ Overview of the proposed FAIRification process:
     * ENCODE and TCGA implementations of this interface
       * ENCODE:
         * Identify where to start (Cart? Experiment?)
+        * To get all data for a table (double-check this): https://www.encodeproject.org/experiments/@@listing?format=json&frame=object
+        * Download all tables directly.
   * Import data from database
   * Import data from files
 * Transform original content into tables in at least second normal form ([2NF](https://en.wikipedia.org/wiki/Database_normalization#Satisfying_2NF)):
   * Check API limitations on request rate
-  * Recursively, for each table, store top-level attributes, and for each 2-level attribute:
-    * For all attributes that reference other tables:
-      * Record the (table_from, attr_from, table_to, attr_to)-mappings for joins:
-        * Example ("Experiment", "Biosample", "Biosample", "@id")
-      * Create a specific table for this reference, in order to support lists:
-        * Example: experiment-biosample: Experiment.@id, Biosample.@id
-      * Store the identifier (ENCODE: @id?) for all referenced records in the specific reference table
-      * Delete the rest
-      * For each referenced record in other table:
-        * If we haven't already done so:
-          * Download JSON object from specific API call using identifier and add to table
+  * Recursively, for each table:
+    * Create a cleaned copy of the table
+    * For each attribute:
+      * If the attribute contains content which is part of the original table, keep it as it is
+      * If the attribute contains a reference or list of references to another table:
+        * Record the (table_from, attr_from) -> (table_to, attr_to)-mappings for joins, using a specific identifier ( (ENCODE: @id?):
+          * Example: ("experiment", "replicates") -> ("replicate", "@id")
+          * ENCODE update: We previously assumed we needed to extract the identifiers from the objects from other tables that the API embeds into the main table (the one in the URL). However, adding "frame=object" returns the content with identifiers directly as specified in the main table, making this task much simpler
+        * Create a specific table for this reference, in order to support lists:
+          * Example: Table "experiment-replicate" with columns "experiment.@id", "replicate.@id"
+        * Store the identifier for all referenced records in such a reference table
+        * Once this is done, delete the complete row from the cleaned table
+        * For each identifier in other table (NB: no need for this for ENCODE, just download all tables directly):
+          * If we haven't already done so for the identifier in question:
+            * Download JSON object from specific API call using identifier and add to table (creating it if it does not already exist)
+              * Example: Create a new table "replicate" and add all attributes from the result of the URL https://www.encodeproject.org/replicates/f0e1ccf6-fe24-4c5c-b332-9727baea48db/?format=json
+              * Recursively clean the new table once 
+
 * Create FAIRtracks tables based upon downloaded tables:
   * For each FAIRtracks table:
     * Define a starting table in the original data
@@ -40,7 +49,7 @@ Overview of the proposed FAIRification process:
           * Experiments.local_id, Organism.scientific_name
       * Add values for that attribute to the FAIRtracks table
 * For all FAIRtracks attributes with ontology terms: Convert terms using required ontologies
-* Other FAIRtracks specific value conversion
+* Other FAIRtracks specific value conversion 
 * Manual batch correction of values (possibly with errors), probably using Open Refine
 * Validation of FAIRtracks document
  
