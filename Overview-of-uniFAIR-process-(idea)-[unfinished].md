@@ -130,7 +130,7 @@ As initial use cases, we will consider the following two scenarios:
       * Manually review values (in batch mode) and generate a single output value for each combination:
         * Hopefully Open Refine can be used for this. If so, one needs to implement data input/output mechanisms.
 
-* Further steps to be detailed:
+* ### Further steps to be detailed:
   * For all FAIRtracks attributes with ontology terms: Convert terms using required ontologies
   * Other FAIRtracks specific value conversion 
   * Manual batch correction of values (possibly with errors), probably using Open Refine
