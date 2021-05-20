@@ -19,7 +19,8 @@ Overview of the proposed FAIRification process:
   * Import data from database
   * Import data from files
 * Transform original content into tables with first normal form ([1NF](https://en.wikipedia.org/wiki/Database_normalization#Satisfying_1NF)):
-  * Transform JSON into Pandas tables [General]
+  * Import JSON into Pandas tables [General]
+    * Some cells will in many cases not be atomic (e.g. might contain JSON lists or objects)
   * Replace embedded objects with identifiers (possibly as lists) [Partly generalizable]
     * If there are embedded objects from other tables:
       * If such tables can be retrieved directly from an API, replace such objects with unique identifiers to the object in another table (maintaining a reference to the name of the table, if needed)
