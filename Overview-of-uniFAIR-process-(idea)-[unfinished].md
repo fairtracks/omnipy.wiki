@@ -15,7 +15,7 @@ As initial use cases, we will consider the following two scenarios:
 * ### Step 1: Import data from original source:
   * #### 1A: From API endpoints
     * _Input:_ API endpoint producing JSON data
-    * _Output:_ Pandas tables (possibly with embedded JSON objects/lists)
+    * _Output:_ Pandas DataFrames (possibly with embedded JSON objects/lists)
     * _Description:_ General interface to support various API endpoints. Import all data by crawling API endpoints providing JSON content
     * _Generalizable:_ Partly (at least reuse of utility functions)
     * _Manual/automatic:_ Automatic
@@ -28,25 +28,25 @@ As initial use cases, we will consider the following two scenarios:
         * Download all tables directly.
   * #### 1b: From JSON files
     * _Input:_ JSON content as files
-    * _Output:_ Pandas tables (possibly with embedded JSON objects/lists)
+    * _Output:_ Pandas DataFrames (possibly with embedded JSON objects/lists)
     * _Description:_ Import data from files. Requires specific parsers to be implemented.
     * _Generalizable:_ Fully
     * _Manual/automatic:_ Automatic
   * #### 1c: From non-JSON files
     * _Input:_ File content in some supported format (e.g. GSuite)
-    * _Output:_ Pandas tables (possibly containing lists of identifiers as Pandas Series) + reference metadata
+    * _Output:_ Pandas DataFrames (possibly containing lists of identifiers as Pandas Series) + reference metadata
     * _Description:_ Import data from files. Requires specific parsers to be implemented.
     * _Generalizable:_ Partly (generating reference metadata might be tricky)
     * _Manual/automatic:_ Automatic
   * #### 1d: From database
     * _Input:_ Direct access to relational database
-    * _Output:_ Pandas tables (possibly containing lists of identifiers as Pandas Series) + reference metadata
+    * _Output:_ Pandas DataFrames (possibly containing lists of identifiers as Pandas Series) + reference metadata
     * _Description:_ Import data from database
     * _Generalizable:_ Fully
     * _Manual/automatic:_ Automatic
 * ### Step 2: JSON cleanup
-    * _Input:_ Pandas tables (possibly with embedded JSON objects/lists)
-    * _Output:_ Pandas tables (possibly containing lists of identifiers as Pandas Series) + reference metadata
+    * _Input:_ Pandas DataFrames (possibly with embedded JSON objects/lists)
+    * _Output:_ Pandas DataFrames (possibly containing lists of identifiers as Pandas Series) + reference metadata
     * _Description:_ Replace embedded objects with identifiers (possibly as lists)
     * _Generalizable:_ Partly (generating reference metadata might be tricky)
     * _Manual/automatic:_ Depending on original input
@@ -62,8 +62,8 @@ As initial use cases, we will consider the following two scenarios:
         * Record the reference metadata `(table_from, attr_from) -> (table_to, attr_to)` for joins.
         * Convert into Pandas Series
 * ### Step 3: Create reference tables to satisfy 1NF
-    * _Input:_ Pandas tables (possibly containing lists of identifiers as Pandas Series) + reference metadata
-    * _Output:_ Pandas tables (original tables without reference column) [1NF] + reference tables + reference metadata
+    * _Input:_ Pandas DataFrames (possibly containing lists of identifiers as Pandas Series) + reference metadata
+    * _Output:_ Pandas DataFrames (original tables without reference column) [1NF] + reference tables + reference metadata
     * _Description:_ Move references into separate tables, transforming the tables in first normal form ([1NF](https://en.wikipedia.org/wiki/Database_normalization#Satisfying_1NF))
     * _Generalizable:_ Fully
     * _Manual/automatic:_ Automatic
@@ -75,16 +75,16 @@ As initial use cases, we will consider the following two scenarios:
             * Example: Table "experiment-replicate" with columns "experiment.@id", "replicate.@id"
         * Delete the complete column from the original table
 * ### Step 4: Satisfy 2NF
-    * _Input:_ Pandas tables (original tables without reference column) [1NF] + reference tables
-    * _Output:_ Pandas tables (original tables without reference column) [2NF] + reference tables
+    * _Input:_ Pandas DataFrames (original tables without reference column) [1NF] + reference tables
+    * _Output:_ Pandas DataFrames (original tables without reference column) [2NF] + reference tables
     * _Description:_ Automatic transformation of original tables into second normal form ([2NF](https://en.wikipedia.org/wiki/Database_normalization#Satisfying_2NF)):
     * _Generalizable:_ Fully (if not, we skip it)
     * _Manual/automatic:_ Automatic
     * _Details:_
       * Use existing library.
 * ### Step 5: Satisfy 3NF
-    * _Input:_ Pandas tables (original tables without reference column) [2NF] + reference tables
-    * _Output:_ Pandas tables (original tables without reference column) [3NF] + reference tables
+    * _Input:_ Pandas DataFrames (original tables without reference column) [2NF] + reference tables
+    * _Output:_ Pandas DataFrames (original tables without reference column) [3NF] + reference tables
     * _Description:_ Automatic transformation of original tables into second normal form ([3NF](https://en.wikipedia.org/wiki/Database_normalization#Satisfying_3NF)):
     * _Generalizable:_ Fully (if not, we skip it)
     * _Manual/automatic:_ Automatic
